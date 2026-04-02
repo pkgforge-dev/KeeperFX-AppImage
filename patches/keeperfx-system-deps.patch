@@ -1,0 +1,48 @@
+diff --git a/build/cmake/modules/Dependencies.cmake b/build/cmake/modules/Dependencies.cmake
+index bb6361a..f10995b 100644
+--- a/build/cmake/modules/Dependencies.cmake
++++ b/build/cmake/modules/Dependencies.cmake
+@@ -286,18 +286,19 @@ else()
+         # iconv is part of glibc on Linux but a separate library on macOS.
+         set(KFX_SYSTEM_LIBS iconv)
+     else()
+-        # Not reliably packaged; use the prebuilt lin64 static libs (as linux.mk does).
+-        kfx_fetch(astronomy "${KFX_DEPS_BASE}/20250418/astronomy-lin64.tar.gz")
+-        kfx_fetch(centijson "${KFX_DEPS_BASE}/20250418/centijson-lin64.tar.gz")
+-        kfx_fetch(enet6     "${KFX_DEPS_BASE}/20260213/enet6-lin64.tar.gz")
+-        kfx_fetch(libcurl   "${KFX_DEPS_BASE}/20260310/libcurl-lin64.tar.gz")
++        pkg_check_modules(CURL REQUIRED IMPORTED_TARGET libcurl)
++
++        find_library(ASTRONOMY_LIBRARY NAMES astronomy REQUIRED)
++        find_path(ASTRONOMY_INCLUDE_DIR NAMES astronomy.h REQUIRED)
++        find_library(CENTIJSON_LIBRARY NAMES json REQUIRED)
++        find_path(CENTIJSON_INCLUDE_DIR NAMES json.h REQUIRED)
++        find_library(ENET6_LIBRARY NAMES enet6 REQUIRED)
++        find_path(ENET6_INCLUDE_DIR NAMES enet6/enet.h REQUIRED)
+ 
+-        kfx_imported(astronomy_static "${D}/astronomy/libastronomy.a" "${D}/astronomy/include")
+-        kfx_imported(centijson_static "${D}/centijson/libjson.a"      "${D}/centijson/include")
+-        kfx_imported(enet6_static     "${D}/enet6/libenet6.a"         "${D}/enet6/include")
+-        kfx_imported(curl_static      "${D}/libcurl/lib/libcurl.a"    "${D}/libcurl/include")
+-        target_link_libraries(curl_static INTERFACE ssl crypto zstd)
+-        set(KFX_CURL_LIB curl_static)
++        kfx_imported(astronomy_static "${ASTRONOMY_LIBRARY}" "${ASTRONOMY_INCLUDE_DIR}")
++        kfx_imported(centijson_static "${CENTIJSON_LIBRARY}" "${CENTIJSON_INCLUDE_DIR}")
++        kfx_imported(enet6_static     "${ENET6_LIBRARY}"     "${ENET6_INCLUDE_DIR}")
++        set(KFX_CURL_LIB PkgConfig::CURL)
+         set(KFX_PORTFORWARD_LIBS miniupnpc natpmp)
+     endif()
+ 
+diff --git a/build/cmake/modules/Helpers.cmake b/build/cmake/modules/Helpers.cmake
+index 8fd3a11..20b152a 100644
+--- a/build/cmake/modules/Helpers.cmake
++++ b/build/cmake/modules/Helpers.cmake
+@@ -43,7 +43,7 @@ function(apply_keeperfx_warnings TARGET)
+             $<$<COMPILE_LANGUAGE:C>:-Wimplicit>)
+     else()
+         target_compile_options(${TARGET} PRIVATE
+-            -Wall -Wextra -Werror -Wno-unused-parameter -Wno-unknown-pragmas
++            -Wall -Wextra -Wno-unused-parameter -Wno-unknown-pragmas
+             -Wno-format-truncation -Wno-sign-compare
+             -g -O3
+             $<$<COMPILE_LANGUAGE:C>:-Wno-absolute-value>)
