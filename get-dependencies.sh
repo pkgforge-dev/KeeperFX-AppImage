@@ -58,7 +58,7 @@ echo "Getting KeeperFX game data..."
 echo "---------------------------------------------------------------"
 mkdir -p ./AppDir/bin
 wget https://github.com/dkfans/keeperfx/releases/download/v1.4.0/keeperfx_1_4_0_complete.7z
-wget https://keeperfx.net/download/alpha/keeperfx-1_4_0_5640-Alpha-patch.7z
+wget https://keeperfx.net/download/alpha/keeperfx-1_4_0_5650-Alpha-patch.7z
 bsdtar -xf ./keeperfx_*.7z -C ./AppDir/bin \
     --exclude '*.exe' --exclude '*.dll' --exclude '*.DLL' --exclude '*.map' \
     --exclude '*.jpg' --exclude '*.sh'
